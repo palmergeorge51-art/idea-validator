@@ -1,0 +1,1145 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Idea Validator: Will Your Idea Actually Sell?</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,600;9..144,700&family=IBM+Plex+Mono:wght@400;500;600&display=swap');
+
+  :root{
+    --bg:#FFFFFF;
+    --paper:#F8F8F5;
+    --ink:#111111;
+    --ink-soft:#4A4A43;
+    --green:#0E8F5B;
+    --green-text:#0B6B44;
+    --btn-ink:#FFFFFF;
+    --amber:#8A6200;
+    --red:#B23324;
+    --dash:#D9D7CC;
+    --track:#EDEDE6;
+    --chip-bg:#EAF7F0;
+    --placeholder:#8B897F;
+    --badge-pass-bg:#E1F5EA;
+    --badge-mid-bg:#FBF0D2;
+    --badge-fail-bg:#FBE3DF;
+    --opt-selected-bg:#EAF7F0;
+    --card-border:#E4E2D8;
+  }
+  html[data-theme="dark"]{
+    --bg:#0A0A08;
+    --paper:#15140F;
+    --ink:#F3F1E7;
+    --ink-soft:#D9D7CC;
+    --green:#29C77F;
+    --green-text:#29C77F;
+    --btn-ink:#0A0A08;
+    --amber:#E8B84B;
+    --red:#E2604F;
+    --dash:#38372E;
+    --track:#232219;
+    --chip-bg:#0F1712;
+    --placeholder:#6B6A60;
+    --badge-pass-bg:#16281F;
+    --badge-mid-bg:#2E2A18;
+    --badge-fail-bg:#2E1C18;
+    --opt-selected-bg:#132018;
+    --card-border:#232219;
+  }
+
+  *{box-sizing:border-box;}
+  html,body{margin:0;padding:0;}
+  body{
+    background:var(--bg);
+    font-family:Arial,sans-serif;
+    color:var(--ink);
+    display:flex;
+    justify-content:center;
+    padding:44px 18px 70px;
+    min-height:100vh;
+    overflow-x:hidden;
+    transition:background .25s ease, color .25s ease;
+  }
+  .wrap{ width:100%; max-width:560px; }
+
+  .theme-toggle{
+    position:fixed;
+    top:16px;
+    right:16px;
+    z-index:1000;
+    display:flex;
+    align-items:center;
+    gap:8px;
+    background:var(--paper);
+    border:1.5px solid var(--card-border);
+    border-radius:20px;
+    padding:6px 12px;
+    cursor:pointer;
+    font-family:'IBM Plex Mono',monospace;
+    font-size:11px;
+    font-weight:700;
+    color:var(--ink);
+    transition:background .2s ease, border-color .2s ease;
+  }
+  .theme-toggle:hover{ border-color:var(--green); }
+
+  .eyebrow{
+    font-family:'IBM Plex Mono',monospace;
+    font-size:11px;
+    letter-spacing:2.5px;
+    color:var(--green-text);
+    font-weight:700;
+    text-align:center;
+    margin:0 0 14px;
+  }
+  h1{
+    font-family:'Fraunces',Georgia,serif;
+    font-weight:600;
+    text-align:center;
+    line-height:1.12;
+    margin:0 0 10px;
+    font-size:clamp(26px,6vw,34px);
+    color:var(--ink);
+  }
+  .sub{
+    text-align:center;
+    color:var(--ink-soft);
+    font-size:15px;
+    font-weight:600;
+    line-height:1.5;
+    max-width:420px;
+    margin:0 auto 30px;
+  }
+
+  .signals{
+    display:flex;
+    flex-wrap:wrap;
+    gap:8px;
+    margin-bottom:22px;
+  }
+  .signal{
+    flex:1 1 100px;
+    background:var(--paper);
+    border:1px solid var(--card-border);
+    border-radius:8px;
+    padding:9px 10px;
+    opacity:0.55;
+    transform:translateY(2px);
+    transition:opacity .35s ease, transform .35s ease, border-color .35s ease;
+  }
+  .signal.active{ opacity:1; transform:translateY(0); border-color:var(--dash); }
+  .signal .sig-label{
+    font-family:'IBM Plex Mono',monospace;
+    font-size:8.5px;
+    letter-spacing:0.8px;
+    color:var(--ink-soft);
+    font-weight:700;
+    margin-bottom:6px;
+    white-space:nowrap;
+    overflow:hidden;
+    text-overflow:ellipsis;
+  }
+  .signal .sig-bar{
+    height:4px;
+    border-radius:2px;
+    background:var(--track);
+    overflow:hidden;
+  }
+  .signal .sig-fill{
+    height:100%;
+    width:0%;
+    border-radius:2px;
+    background:var(--dash);
+    transition:width .5s ease, background .5s ease;
+  }
+  .signal.pass .sig-fill{ background:var(--green); }
+  .signal.mid .sig-fill{ background:var(--amber); }
+  .signal.fail .sig-fill{ background:var(--red); }
+
+  .progress{
+    display:flex;
+    gap:5px;
+    margin-bottom:24px;
+  }
+  .progress .seg{
+    flex:1;
+    height:4px;
+    border-radius:2px;
+    background:var(--track);
+    overflow:hidden;
+  }
+  .progress .seg.filled{ background:var(--green); }
+
+  .card{
+    background:var(--paper);
+    border:1px solid var(--card-border);
+    border-radius:10px;
+    padding:32px 28px;
+    position:relative;
+    min-height:280px;
+  }
+
+  .step-inner{ animation: slideIn .38s ease both; }
+  @keyframes slideIn{
+    from{ opacity:0; transform:translateX(14px); }
+    to{ opacity:1; transform:translateX(0); }
+  }
+
+  .idea-chip{
+    display:inline-flex;
+    align-items:center;
+    gap:6px;
+    background:var(--chip-bg);
+    border:1px solid var(--green-text);
+    color:var(--green-text);
+    font-family:'IBM Plex Mono',monospace;
+    font-size:11px;
+    font-weight:700;
+    padding:6px 12px;
+    border-radius:20px;
+    margin-bottom:18px;
+    max-width:100%;
+  }
+  .idea-chip span.txt{
+    overflow:hidden;
+    text-overflow:ellipsis;
+    white-space:nowrap;
+    max-width:380px;
+  }
+
+  .q-label{
+    font-family:'IBM Plex Mono',monospace;
+    font-size:11px;
+    letter-spacing:1.5px;
+    color:var(--green-text);
+    font-weight:700;
+    margin-bottom:10px;
+  }
+  .q-text{
+    font-family:'Fraunces',Georgia,serif;
+    font-size:21px;
+    font-weight:600;
+    line-height:1.35;
+    margin-bottom:22px;
+    color:var(--ink);
+  }
+
+  .opt{
+    display:flex;
+    align-items:center;
+    gap:12px;
+    width:100%;
+    text-align:left;
+    background:var(--bg);
+    border:1.5px solid var(--dash);
+    color:var(--ink);
+    padding:14px 16px;
+    border-radius:7px;
+    font-size:14.5px;
+    font-weight:600;
+    font-family:Arial,sans-serif;
+    margin-bottom:10px;
+    cursor:pointer;
+    transition:border-color .15s ease, background .15s ease, transform .1s ease;
+  }
+  .opt:hover{ border-color:var(--green); transform:translateX(2px); }
+  .opt:active{ transform:scale(0.99); }
+  .opt.selected{ border-color:var(--green); background:var(--opt-selected-bg); }
+  .opt .dot{
+    flex-shrink:0;
+    width:9px; height:9px;
+    border-radius:50%;
+    background:var(--dash);
+    transition:background .15s ease, box-shadow .15s ease;
+  }
+  .opt.selected .dot{ background:var(--green); box-shadow:0 0 8px rgba(41,199,127,0.5); }
+
+  input[type="text"], input[type="number"]{
+    width:100%;
+    background:var(--bg);
+    border:1.5px solid var(--dash);
+    color:var(--ink);
+    padding:14px 16px;
+    border-radius:7px;
+    font-size:15px;
+    font-weight:600;
+    font-family:Arial,sans-serif;
+    transition:border-color .15s ease;
+  }
+  input[type="text"]{ margin-bottom:22px; }
+  input[type="text"]:focus, input[type="number"]:focus{ outline:none; border-color:var(--green); }
+  input[type="text"]::placeholder, input[type="number"]::placeholder{ color:var(--placeholder); font-weight:500; }
+
+  .nav{
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    margin-top:24px;
+  }
+  .btn{
+    font-family:'IBM Plex Mono',monospace;
+    font-weight:700;
+    font-size:13px;
+    letter-spacing:0.5px;
+    padding:13px 22px;
+    border-radius:6px;
+    border:none;
+    cursor:pointer;
+    transition:background .15s ease, opacity .15s ease, transform .1s ease;
+  }
+  .btn:active{ transform:scale(0.97); }
+  .btn-primary{ background:var(--green); color:var(--btn-ink); }
+  .btn-primary:hover{ opacity:0.9; }
+  .btn-primary:disabled{ opacity:0.35; cursor:not-allowed; }
+  .btn-ghost{ background:transparent; color:var(--ink-soft); }
+  .btn-ghost:hover{ color:var(--ink); }
+
+  .analyzing{
+    display:flex;
+    flex-direction:column;
+    align-items:center;
+    justify-content:center;
+    padding:40px 10px;
+    text-align:center;
+  }
+  .spinner{
+    width:34px; height:34px;
+    border-radius:50%;
+    border:3px solid var(--track);
+    border-top-color:var(--green);
+    animation:spin .8s linear infinite;
+    margin-bottom:20px;
+  }
+  @keyframes spin{ to{ transform:rotate(360deg); } }
+  .analyzing .a-text{
+    font-family:'IBM Plex Mono',monospace;
+    font-size:12.5px;
+    color:var(--ink-soft);
+    font-weight:700;
+    letter-spacing:0.5px;
+  }
+  .analyzing .a-text span{
+    display:inline-block;
+    animation:blink 1.4s infinite;
+  }
+  .analyzing .a-text span:nth-child(2){ animation-delay:.2s; }
+  .analyzing .a-text span:nth-child(3){ animation-delay:.4s; }
+  @keyframes blink{ 0%,100%{ opacity:0.25; } 50%{ opacity:1; } }
+  .a-log{
+    margin-top:16px;
+    font-family:'IBM Plex Mono',monospace;
+    font-size:11px;
+    color:var(--placeholder);
+    font-weight:700;
+    line-height:1.9;
+    text-align:left;
+  }
+  .a-log .line{ opacity:0; animation:fadeInLine .3s ease forwards; }
+  .a-log .line.ok::before{ content:"✓ "; color:var(--green-text); }
+  @keyframes fadeInLine{ to{ opacity:1; } }
+
+  .verdict{ text-align:center; padding:6px 0 22px; }
+  .verdict .score{
+    font-family:'Fraunces',Georgia,serif;
+    font-weight:700;
+    font-size:52px;
+    color:var(--green-text);
+    line-height:1;
+  }
+  .verdict .score-label{
+    font-family:'IBM Plex Mono',monospace;
+    font-size:11px;
+    letter-spacing:2px;
+    color:var(--ink-soft);
+    font-weight:700;
+    margin-top:6px;
+  }
+  .verdict .headline{
+    font-family:'Fraunces',Georgia,serif;
+    font-size:21px;
+    font-weight:600;
+    margin-top:16px;
+    line-height:1.3;
+    color:var(--ink);
+  }
+  .verdict .idea-name{ color:var(--green-text); font-style:italic; }
+
+  .filter-row{ padding:16px 0; border-top:1px dashed var(--dash); }
+  .filter-row:first-of-type{ margin-top:10px; }
+  .filter-head{ display:flex; align-items:center; gap:12px; margin-bottom:8px; }
+  .badge{
+    flex-shrink:0;
+    width:26px; height:26px;
+    border-radius:50%;
+    display:flex; align-items:center; justify-content:center;
+    font-family:'IBM Plex Mono',monospace;
+    font-size:13px;
+    font-weight:700;
+  }
+  .badge.pass{ background:var(--badge-pass-bg); color:var(--green-text); }
+  .badge.mid{ background:var(--badge-mid-bg); color:var(--amber); }
+  .badge.fail{ background:var(--badge-fail-bg); color:var(--red); }
+  .filter-title{ font-weight:700; font-size:14.5px; flex:1; color:var(--ink); }
+  .filter-bar{ height:5px; border-radius:3px; background:var(--track); overflow:hidden; margin-bottom:10px; }
+  .filter-bar-fill{ height:100%; width:0%; border-radius:3px; transition:width .8s cubic-bezier(.22,1,.36,1); }
+  .filter-bar-fill.pass{ background:var(--green); }
+  .filter-bar-fill.mid{ background:var(--amber); }
+  .filter-bar-fill.fail{ background:var(--red); }
+  .filter-text{ font-size:13.5px; color:var(--ink-soft); font-weight:600; line-height:1.5; padding-left:38px; }
+
+  .insight-block{ margin-top:26px; padding-top:22px; border-top:1px dashed var(--dash); }
+  .insight-eyebrow{
+    font-family:'IBM Plex Mono',monospace;
+    font-size:10.5px;
+    letter-spacing:2px;
+    color:var(--green-text);
+    font-weight:700;
+    margin-bottom:6px;
+  }
+  .insight-title{
+    font-family:'Fraunces',Georgia,serif;
+    font-size:19px;
+    font-weight:600;
+    color:var(--ink);
+    margin-bottom:16px;
+  }
+
+  .calc-row{
+    display:flex;
+    gap:12px;
+    margin-bottom:16px;
+  }
+  .calc-field{ flex:1; }
+  .calc-field label, .calc-select-wrap label{
+    display:block;
+    font-family:'IBM Plex Mono',monospace;
+    font-size:10.5px;
+    letter-spacing:1px;
+    color:var(--green-text);
+    font-weight:700;
+    margin-bottom:6px;
+  }
+  .calc-select-wrap{ margin-bottom:18px; }
+  select#calcRate{
+    width:100%;
+    background:var(--bg);
+    border:1.5px solid var(--dash);
+    color:var(--ink);
+    padding:13px 14px;
+    border-radius:7px;
+    font-size:14.5px;
+    font-family:Arial,sans-serif;
+    font-weight:700;
+  }
+  select#calcRate:focus{ outline:none; border-color:var(--green); }
+
+  .calc-result{
+    background:var(--bg);
+    border:1.5px dashed var(--dash);
+    border-radius:8px;
+    padding:20px;
+    text-align:center;
+  }
+  .calc-placeholder{
+    font-size:13px;
+    color:var(--ink-soft);
+    font-weight:700;
+  }
+  .calc-big{
+    font-family:'Fraunces',Georgia,serif;
+    font-weight:700;
+    font-size:40px;
+    color:var(--green-text);
+    line-height:1;
+  }
+  .calc-big-label{
+    font-family:'IBM Plex Mono',monospace;
+    font-size:10.5px;
+    letter-spacing:1.5px;
+    color:var(--ink-soft);
+    margin-top:6px;
+    font-weight:700;
+  }
+  .calc-sub{
+    font-size:13.5px;
+    color:var(--ink);
+    font-weight:700;
+    line-height:1.55;
+    margin-top:14px;
+  }
+  .calc-sub b{ color:var(--green-text); }
+
+  .download-card-btn{
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    gap:8px;
+    width:100%;
+    background:transparent;
+    border:1.5px dashed var(--green-text);
+    color:var(--green-text);
+    font-family:'IBM Plex Mono',monospace;
+    font-weight:700;
+    font-size:13px;
+    letter-spacing:0.5px;
+    padding:15px 18px;
+    border-radius:7px;
+    cursor:pointer;
+    margin-top:26px;
+    transition:background .15s ease, transform .1s ease;
+  }
+  .download-card-btn:hover{ background:var(--chip-bg); }
+  .download-card-btn:active{ transform:scale(0.98); }
+
+  .upsell{
+    margin-top:22px;
+    background:var(--chip-bg);
+    border:1.5px solid var(--green-text);
+    border-radius:10px;
+    padding:26px 24px;
+    text-align:center;
+    opacity:0;
+    animation:fadeUp .5s ease .3s forwards;
+  }
+  @keyframes fadeUp{
+    from{ opacity:0; transform:translateY(10px); }
+    to{ opacity:1; transform:translateY(0); }
+  }
+  .upsell .up-eyebrow{
+    font-family:'IBM Plex Mono',monospace;
+    font-size:10.5px;
+    letter-spacing:2px;
+    color:var(--green-text);
+    font-weight:700;
+    margin-bottom:10px;
+  }
+  .upsell h3{
+    font-family:'Fraunces',Georgia,serif;
+    font-size:20px;
+    margin:0 0 10px;
+    line-height:1.3;
+    color:var(--ink);
+  }
+  .upsell p{ font-size:13.5px; color:var(--ink); font-weight:600; line-height:1.55; margin:0 0 18px; }
+  .upsell .price-row{ font-family:'IBM Plex Mono',monospace; font-size:13px; color:var(--ink-soft); font-weight:700; margin-bottom:16px; }
+  .upsell .price-row .old{ text-decoration:line-through; opacity:0.7; margin-right:6px; }
+  .upsell .price-row .new{ color:var(--green-text); font-weight:700; font-size:16px; }
+  .cta{
+    display:block;
+    text-decoration:none;
+    background:var(--green);
+    color:var(--btn-ink);
+    font-family:'IBM Plex Mono',monospace;
+    font-weight:700;
+    font-size:14px;
+    letter-spacing:0.5px;
+    padding:16px 20px;
+    border-radius:6px;
+    transition:opacity .15s ease, transform .1s ease;
+  }
+  .cta:hover{ opacity:0.9; }
+  .cta:active{ transform:scale(0.98); }
+
+  .restart{ text-align:center; margin-top:18px; }
+  .restart a{
+    color:var(--ink-soft);
+    font-size:12.5px;
+    font-family:'IBM Plex Mono',monospace;
+    font-weight:700;
+    text-decoration:underline;
+    cursor:pointer;
+  }
+
+  .hidden{ display:none !important; }
+
+  .confetti-piece{
+    position:fixed;
+    top:-20px;
+    z-index:9999;
+    pointer-events:none;
+    border-radius:2px;
+    animation-name:confettiFall;
+    animation-timing-function:cubic-bezier(.25,.46,.45,.94);
+    animation-fill-mode:forwards;
+  }
+  @keyframes confettiFall{
+    0%{ transform:translateY(0) rotate(0deg); opacity:1; }
+    100%{ transform:translateY(110vh) rotate(360deg); opacity:0; }
+  }
+</style>
+</head>
+<body>
+
+<div class="theme-toggle" id="themeToggle" onclick="toggleTheme()">
+  <span id="themeIcon">🌙</span><span id="themeLabel">Dark mode</span>
+</div>
+
+<div class="wrap">
+
+  <p class="eyebrow">THE 3 FILTER DECISION FRAMEWORK</p>
+  <h1>Will Your Idea Actually Sell?</h1>
+  <p class="sub">Answer a few quick questions and watch your idea get scored live, before you spend a weekend building something nobody wants.</p>
+
+  <div class="signals" id="signals"></div>
+  <div class="progress" id="progress"></div>
+
+  <div class="card" id="quizCard"></div>
+
+  <div class="restart hidden" id="restartWrap">
+    <a onclick="restart()">↺ Start over with a different idea</a>
+  </div>
+
+</div>
+
+<canvas id="shareCanvas" width="1080" height="1350" style="display:none;"></canvas>
+
+<script>
+  function toggleTheme(){
+    const html = document.documentElement;
+    const isDark = html.getAttribute("data-theme") === "dark";
+    if(isDark){
+      html.removeAttribute("data-theme");
+      document.getElementById("themeIcon").textContent = "🌙";
+      document.getElementById("themeLabel").textContent = "Dark mode";
+    } else {
+      html.setAttribute("data-theme", "dark");
+      document.getElementById("themeIcon").textContent = "☀";
+      document.getElementById("themeLabel").textContent = "Light mode";
+    }
+  }
+
+  const steps = [
+    { type:"text", label:"STEP 1 / 9", question:"What's the idea? One line is fine.", placeholder:"e.g. A Notion dashboard for freelance invoicing" },
+    { type:"choice", label:"STEP 2 / 9", filter:0, question:"How sharp is the problem this solves?",
+      options:[
+        { text:"Very specific: I can describe the exact frustration in one sentence", score:2 },
+        { text:"Somewhat specific: I have a rough idea of the pain point", score:1 },
+        { text:"Vague: I couldn't explain it clearly if asked", score:0 }
+      ]},
+    { type:"choice", label:"STEP 3 / 9", filter:0, question:"Have you found 3+ similar products already selling, with reviews, on Gumroad, Etsy, or Google?",
+      options:[
+        { text:"Yes, there's a proven, active market", score:2 },
+        { text:"Found 1 to 2, but not much else", score:1 },
+        { text:"No, I haven't checked yet", score:0 }
+      ]},
+    { type:"choice", label:"STEP 4 / 9", filter:1, question:"Could you build a basic version yourself, or learn what's needed in about 2 days?",
+      options:[
+        { text:"Yes, easily: this is already my skillset", score:2 },
+        { text:"Yes, with some learning curve", score:1 },
+        { text:"No, this needs skills I don't have", score:0 }
+      ]},
+    { type:"choice", label:"STEP 5 / 9", filter:2, question:"Could you build Version 1 in 7 days or less?",
+      options:[
+        { text:"Yes, easily", score:2 },
+        { text:"Maybe, closer to 2 to 3 weeks", score:1 },
+        { text:"No, this would take a month or more", score:0 }
+      ]},
+    { type:"choice", label:"STEP 6 / 9", filter:2, question:"Do you already know exactly where you'd sell this, and who'd buy it?",
+      options:[
+        { text:"Yes, I know the exact audience or community", score:2 },
+        { text:"Sort of, I have a rough idea", score:1 },
+        { text:"No, not yet", score:0 }
+      ]},
+    { type:"choice", label:"STEP 7 / 9", filter:3, question:"Have you talked to at least 3 potential buyers about this exact problem?",
+      options:[
+        { text:"Yes, multiple real conversations", score:2 },
+        { text:"Not yet, but I have people in mind", score:1 },
+        { text:"No, this is just a hunch so far", score:0 }
+      ]},
+    { type:"choice", label:"STEP 8 / 9", filter:3, question:"If someone bought today, could you deliver a first version within 48 hours?",
+      options:[
+        { text:"Yes, I could ship something today or tomorrow", score:2 },
+        { text:"Within a week, not immediately", score:1 },
+        { text:"No, this would take weeks to prepare", score:0 }
+      ]},
+    { type:"choice", label:"STEP 9 / 9", filter:3, question:"Would you be excited to work in this niche for the next 6 to 12 months?",
+      options:[
+        { text:"Yes, genuinely excited about this space", score:2 },
+        { text:"It's fine, not thrilling", score:1 },
+        { text:"Honestly, not really", score:0 }
+      ]}
+  ];
+
+  const filterMeta = [
+    { key:"f1", short:"PAIN & PROOF", max:4 },
+    { key:"f2", short:"SKILL MATCH", max:2 },
+    { key:"f3", short:"SPEED & REACH", max:4 },
+    { key:"f4", short:"FOUNDER FIT", max:6 }
+  ];
+
+  let current = 0;
+  let answers = new Array(steps.length).fill(null);
+  let ideaName = "";
+  let calcState = null;
+
+  const card = document.getElementById("quizCard");
+  const progressEl = document.getElementById("progress");
+  const signalsEl = document.getElementById("signals");
+  const BUNDLE_LINK = "https://gorj.lemonsqueezy.com/checkout/buy/9018d0cb-27e6-4190-804f-6eaf6684bf0d?logo=0";
+
+  function verdictClass(pts, max){
+    if(pts === max) return "pass";
+    if(pts === 0) return "fail";
+    return "mid";
+  }
+
+  function currentFilterTallies(){
+    const totals = [0,0,0,0];
+    steps.forEach((s,i)=>{
+      if(s.type === "choice" && answers[i] !== null){
+        totals[s.filter] += s.options[answers[i]].score;
+      }
+    });
+    return totals;
+  }
+
+  function renderSignals(){
+    const totals = currentFilterTallies();
+    signalsEl.innerHTML = "";
+    filterMeta.forEach((f,i)=>{
+      const pct = Math.min(100, Math.round((totals[i]/f.max)*100));
+      const isActive = totals[i] > 0 || (steps[current] && steps[current].filter === i);
+      const cls = totals[i] > 0 ? verdictClass(totals[i], f.max) : "";
+      const div = document.createElement("div");
+      div.className = "signal" + (isActive ? " active" : "") + (cls ? " "+cls : "");
+      div.innerHTML = `<div class="sig-label">${f.short}</div><div class="sig-bar"><div class="sig-fill" style="width:${pct}%"></div></div>`;
+      signalsEl.appendChild(div);
+    });
+  }
+
+  function renderProgress(){
+    progressEl.innerHTML = "";
+    for(let i=0;i<steps.length;i++){
+      const seg = document.createElement("div");
+      seg.className = "seg" + (i <= current ? " filled" : "");
+      progressEl.appendChild(seg);
+    }
+  }
+
+  function escapeHtml(str){
+    return str.replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;");
+  }
+
+  function buildStepHTML(step){
+    let chip = "";
+    if(current > 0 && ideaName.trim()){
+      chip = `<div class="idea-chip">🔍 <span class="txt">Validating: ${escapeHtml(ideaName.trim())}</span></div><br>`;
+    }
+    let html = `<div class="step-inner" id="stepInner">${chip}<div class="q-label">${step.label}</div><div class="q-text">${step.question}</div>`;
+
+    if(step.type === "text"){
+      html += `<input type="text" id="textInput" placeholder="${step.placeholder}" value="${escapeHtml(ideaName)}" oninput="onTextInput(this.value)" autocomplete="off">`;
+    } else {
+      step.options.forEach((opt, i) => {
+        const selected = answers[current] === i ? "selected" : "";
+        html += `<div class="opt ${selected}" onclick="selectOption(${i})"><span class="dot"></span>${opt.text}</div>`;
+      });
+    }
+
+    html += `<div class="nav">
+      <button class="btn btn-ghost" onclick="prevStep()" style="${current === 0 ? 'visibility:hidden' : ''}">← Back</button>
+      <button class="btn btn-primary" id="nextBtn" onclick="nextStep()">${current === steps.length - 1 ? "See My Results →" : "Next →"}</button>
+    </div></div>`;
+
+    return html;
+  }
+
+  function renderStep(animate){
+    renderProgress();
+    renderSignals();
+    const step = steps[current];
+
+    if(animate && card.firstElementChild){
+      card.firstElementChild.classList.add("leaving");
+      setTimeout(()=>{
+        card.innerHTML = buildStepHTML(step);
+        updateNextState();
+        if(step.type === "text"){
+          const inp = document.getElementById("textInput");
+          if(inp) inp.focus();
+        }
+      }, 180);
+    } else {
+      card.innerHTML = buildStepHTML(step);
+      updateNextState();
+    }
+  }
+
+  function onTextInput(val){
+    ideaName = val;
+    updateNextState();
+  }
+
+  function selectOption(i){
+    answers[current] = i;
+    renderSignals();
+    const opts = document.querySelectorAll(".opt");
+    opts.forEach((el, idx)=>{ el.classList.toggle("selected", idx === i); });
+    updateNextState();
+  }
+
+  function updateNextState(){
+    const btn = document.getElementById("nextBtn");
+    if(!btn) return;
+    const step = steps[current];
+    let ok = true;
+    if(step.type === "text"){ ok = ideaName.trim().length > 0; }
+    else { ok = answers[current] !== null; }
+    btn.disabled = !ok;
+  }
+
+  function nextStep(){
+    if(current < steps.length - 1){
+      current++;
+      renderStep(true);
+    } else {
+      showAnalyzing();
+    }
+  }
+
+  function prevStep(){
+    if(current > 0){
+      current--;
+      renderStep(true);
+    }
+  }
+
+  function restart(){
+    current = 0;
+    answers = new Array(steps.length).fill(null);
+    ideaName = "";
+    calcState = null;
+    document.getElementById("restartWrap").classList.add("hidden");
+    renderStep(false);
+  }
+
+  function showAnalyzing(){
+    progressEl.innerHTML = "";
+    signalsEl.innerHTML = "";
+    card.innerHTML = `
+      <div class="analyzing">
+        <div class="spinner"></div>
+        <div class="a-text">Scoring against the framework<span>.</span><span>.</span><span>.</span></div>
+        <div class="a-log" id="aLog"></div>
+      </div>
+    `;
+    const log = document.getElementById("aLog");
+    const lines = [
+      "Checking market pain and proof",
+      "Checking skill match",
+      "Checking speed and distribution",
+      "Checking founder fit",
+      "Prepping your income calculator"
+    ];
+    lines.forEach((t, i)=>{
+      const el = document.createElement("div");
+      el.className = "line";
+      el.style.animationDelay = (i*0.28 + 0.15)+"s";
+      el.textContent = t;
+      log.appendChild(el);
+      setTimeout(()=>{ el.classList.add("ok"); }, (i*280)+450);
+    });
+
+    setTimeout(renderResults, 1700);
+  }
+
+  let lastResultData = null;
+
+  function renderResults(){
+    const f1 = (answers[1] !== null ? steps[1].options[answers[1]].score : 0) +
+               (answers[2] !== null ? steps[2].options[answers[2]].score : 0);
+    const f2 = answers[3] !== null ? steps[3].options[answers[3]].score : 0;
+    const f3 = (answers[4] !== null ? steps[4].options[answers[4]].score : 0) +
+               (answers[5] !== null ? steps[5].options[answers[5]].score : 0);
+    const f4 = (answers[6] !== null ? steps[6].options[answers[6]].score : 0) +
+               (answers[7] !== null ? steps[7].options[answers[7]].score : 0) +
+               (answers[8] !== null ? steps[8].options[answers[8]].score : 0);
+
+    const v1 = verdictClass(f1, 4);
+    const v2 = verdictClass(f2, 2);
+    const v3 = verdictClass(f3, 4);
+    const v4 = verdictClass(f4, 6);
+
+    const verdicts = [v1, v2, v3, v4];
+    const passCount = verdicts.filter(v => v === "pass").length;
+    const pct1 = Math.round((f1/4)*100);
+    const pct2 = Math.round((f2/2)*100);
+    const pct3 = Math.round((f3/4)*100);
+    const pct4 = Math.round((f4/6)*100);
+
+    const copy = {
+      f1: {
+        pass: "Real, specific pain, and proof people already pay to fix it. This is exactly the kind of demand worth building for.",
+        mid: "There's something here, but it's not fully proven yet. Sharpen the specific pain point, and double check for active, reviewed competitors before building.",
+        fail: "This is the riskiest part of the idea right now. Vague pain and no proof of existing demand are the two most common reasons digital products don't sell. Worth revisiting before you build anything."
+      },
+      f2: {
+        pass: "You already have what it takes to build this fast, without a steep learning curve eating your momentum.",
+        mid: "You can get there, but expect to spend real time learning before you're building efficiently. That's fine, just budget for it.",
+        fail: "This idea currently needs skills outside what you have. Either pick an idea closer to your existing skillset, or expect a longer, more frustrating build."
+      },
+      f3: {
+        pass: "You can move fast, and you already know where your buyers are. This is a strong distribution position that most people never get to.",
+        mid: "You have a partial plan, but speed or distribution has real gaps. Tighten up exactly where you'll sell this before investing more time.",
+        fail: "This is a red flag. An idea with no fast build path and no clear audience is the classic way people build for weeks and sell nothing."
+      },
+      f4: {
+        pass: "Strong founder fit. You've talked to real buyers, you can ship fast, and you're genuinely into this niche. That combination is rare.",
+        mid: "Decent fit, but a gap or two here will slow you down. Talking to a few more real buyers before you build is the highest leverage fix.",
+        fail: "This is worth pausing on. Building something you haven't validated with real people, can't ship fast, and aren't excited about is a recipe for quitting early."
+      }
+    };
+
+    const titles = { f1:"Market Pain & Proof", f2:"Skill Match", f3:"Speed & Distribution", f4:"Founder Fit" };
+
+    let headline = "";
+    if(passCount === 4) headline = "Strong idea. This one's worth building.";
+    else if(passCount === 3) headline = "Close. One gap to close before you build.";
+    else if(passCount === 2) headline = "This idea has real risk. Proceed carefully.";
+    else headline = "Not there yet, but that's useful to know now, not in 3 weeks.";
+
+    const displayName = ideaName.trim().length ? ideaName.trim() : "Your idea";
+
+    lastResultData = { displayName, passCount, headline, verdicts };
+
+    card.innerHTML = `
+      <div class="verdict">
+        <div class="score" id="scoreCounter">0/4</div>
+        <div class="score-label">FILTERS PASSED</div>
+        <div class="headline"><span class="idea-name">${escapeHtml(displayName)}</span><br>${headline}</div>
+      </div>
+
+      ${filterRow("f1", v1, pct1, titles, copy)}
+      ${filterRow("f2", v2, pct2, titles, copy)}
+      ${filterRow("f3", v3, pct3, titles, copy)}
+      ${filterRow("f4", v4, pct4, titles, copy)}
+
+      <div class="insight-block">
+        <div class="insight-eyebrow">INCOME GOAL CALCULATOR</div>
+        <div class="insight-title">How many clicks would it actually take?</div>
+        <div class="calc-row">
+          <div class="calc-field">
+            <label>MONTHLY GOAL ($)</label>
+            <input type="number" id="calcGoal" placeholder="10000" oninput="updateCalculator()">
+          </div>
+          <div class="calc-field">
+            <label>YOUR PRICE ($)</label>
+            <input type="number" id="calcPrice" placeholder="17" oninput="updateCalculator()">
+          </div>
+        </div>
+        <div class="calc-select-wrap">
+          <label>ASSUMED CONVERSION RATE</label>
+          <select id="calcRate" onchange="updateCalculator()">
+            <option value="0.01">Conservative (1%)</option>
+            <option value="0.02" selected>Average (2%)</option>
+            <option value="0.04">Strong (4%)</option>
+          </select>
+        </div>
+        <div class="calc-result" id="calcResult">
+          <div class="calc-placeholder">Enter your goal and price to see the numbers.</div>
+        </div>
+      </div>
+
+      <button class="download-card-btn" onclick="downloadResultsCard()">⬇ Download My Results Card</button>
+
+      <div class="upsell">
+        <div class="up-eyebrow">THE NEXT STEP</div>
+        <h3>Now build it, price it, and get it in front of buyers.</h3>
+        <p>Idea to $10K Months gives you the exact system for everything the Validator doesn't: building fast, pricing right, and finding your first buyers with zero audience. The same process behind the $10,160 case study.</p>
+        <div class="price-row"><span class="old">$108</span><span class="new">$17 today</span></div>
+        <a class="cta" href="${BUNDLE_LINK}" target="_blank" rel="noopener">Get the Full System for $17</a>
+      </div>
+    `;
+
+    let n = 0;
+    const counter = document.getElementById("scoreCounter");
+    if(passCount === 0){ counter.textContent = "0/4"; }
+    else{
+      const tick = setInterval(()=>{
+        n++;
+        counter.textContent = n + "/4";
+        if(n >= passCount){ clearInterval(tick); }
+      }, 240);
+    }
+
+    requestAnimationFrame(()=>{
+      setTimeout(()=>{
+        document.querySelectorAll(".filter-bar-fill").forEach(el=>{
+          el.style.width = el.dataset.pct + "%";
+        });
+      }, 80);
+    });
+
+    document.getElementById("restartWrap").classList.remove("hidden");
+
+    setTimeout(()=>{ fireConfetti(passCount); }, 250);
+
+    function filterRow(key, v, pct, titles, copy){
+      const badgeSymbol = v === "pass" ? "✓" : v === "fail" ? "✕" : "!";
+      return `<div class="filter-row">
+        <div class="filter-head">
+          <div class="badge ${v}">${badgeSymbol}</div>
+          <div class="filter-title">${titles[key]}</div>
+        </div>
+        <div class="filter-bar"><div class="filter-bar-fill ${v}" data-pct="${pct}"></div></div>
+        <div class="filter-text">${copy[key][v]}</div>
+      </div>`;
+    }
+  }
+
+  function updateCalculator(){
+    const goalEl = document.getElementById("calcGoal");
+    const priceEl = document.getElementById("calcPrice");
+    const rateEl = document.getElementById("calcRate");
+    const resultEl = document.getElementById("calcResult");
+    if(!goalEl || !priceEl || !rateEl || !resultEl) return;
+
+    const goal = parseFloat(goalEl.value);
+    const price = parseFloat(priceEl.value);
+    const rate = parseFloat(rateEl.value);
+
+    if(!goal || !price || goal <= 0 || price <= 0){
+      resultEl.innerHTML = `<div class="calc-placeholder">Enter your goal and price to see the numbers.</div>`;
+      calcState = null;
+      return;
+    }
+
+    const salesNeeded = Math.ceil(goal / price);
+    const clicksNeeded = Math.ceil(salesNeeded / rate);
+    const perDay = Math.ceil(clicksNeeded / 30);
+
+    calcState = { goal, price, rate, salesNeeded, clicksNeeded, perDay };
+
+    resultEl.innerHTML = `
+      <div class="calc-big">${clicksNeeded.toLocaleString()}</div>
+      <div class="calc-big-label">LINK CLICKS NEEDED</div>
+      <div class="calc-sub">That's about <b>${salesNeeded.toLocaleString()} sales</b> at $${price} each, roughly <b>${perDay.toLocaleString()} clicks a day</b> over 30 days.</div>
+    `;
+  }
+
+  function wrapText(ctx, text, x, y, maxWidth, lineHeight){
+    const words = text.split(" ");
+    let line = "";
+    let curY = y;
+    for(let i=0;i<words.length;i++){
+      const testLine = line + words[i] + " ";
+      if(ctx.measureText(testLine).width > maxWidth && line !== ""){
+        ctx.fillText(line.trim(), x, curY);
+        line = words[i] + " ";
+        curY += lineHeight;
+      } else {
+        line = testLine;
+      }
+    }
+    ctx.fillText(line.trim(), x, curY);
+    return curY + lineHeight;
+  }
+
+  function downloadResultsCard(){
+    if(!lastResultData) return;
+    const c = document.getElementById("shareCanvas");
+    const ctx = c.getContext("2d");
+    const W = c.width, H = c.height;
+
+    // The downloadable card always uses a fixed dark brand look,
+    // independent of the on-screen theme, so it looks consistent when shared.
+    ctx.fillStyle = "#0A0A08";
+    ctx.fillRect(0,0,W,H);
+
+    ctx.strokeStyle = "#232219";
+    ctx.lineWidth = 3;
+    ctx.strokeRect(24,24,W-48,H-48);
+
+    ctx.fillStyle = "#29C77F";
+    ctx.font = "bold 22px monospace";
+    ctx.textAlign = "center";
+    ctx.fillText("IDEA VALIDATOR REPORT", W/2, 110);
+
+    ctx.fillStyle = "#F3F1E7";
+    ctx.font = "bold 48px Georgia, serif";
+    let y = 200;
+    y = wrapText(ctx, '"' + lastResultData.displayName + '"', W/2, y, W-160, 56);
+
+    ctx.fillStyle = "#29C77F";
+    ctx.font = "bold 140px Georgia, serif";
+    ctx.fillText(lastResultData.passCount + "/4", W/2, y + 200);
+
+    ctx.fillStyle = "#D9D7CC";
+    ctx.font = "bold 22px monospace";
+    ctx.fillText("FILTERS PASSED", W/2, y + 240);
+
+    ctx.fillStyle = "#F3F1E7";
+    ctx.font = "bold 34px Georgia, serif";
+    let hy = wrapText(ctx, lastResultData.headline, W/2, y + 310, W-180, 42);
+
+    let fy = hy + 50;
+    const colors = { pass:"#29C77F", mid:"#E8B84B", fail:"#E2604F" };
+    const labels = ["Market Pain & Proof","Skill Match","Speed & Distribution","Founder Fit"];
+    ctx.textAlign = "left";
+    labels.forEach((lab,i)=>{
+      const vd = lastResultData.verdicts[i];
+      ctx.fillStyle = colors[vd];
+      ctx.beginPath();
+      ctx.arc(120, fy, 12, 0, Math.PI*2);
+      ctx.fill();
+      ctx.fillStyle = "#F3F1E7";
+      ctx.font = "bold 26px Arial";
+      ctx.fillText(lab, 150, fy+9);
+      fy += 54;
+    });
+
+    if(calcState){
+      fy += 20;
+      ctx.strokeStyle = "#232219";
+      ctx.beginPath();
+      ctx.moveTo(90, fy);
+      ctx.lineTo(W-90, fy);
+      ctx.stroke();
+      fy += 46;
+      ctx.fillStyle = "#29C77F";
+      ctx.font = "bold 24px monospace";
+      ctx.fillText("GOAL: $" + calcState.goal.toLocaleString() + " / month", 90, fy);
+      fy += 40;
+      ctx.fillStyle = "#F3F1E7";
+      ctx.font = "bold 24px Arial";
+      ctx.fillText(calcState.clicksNeeded.toLocaleString() + " clicks needed (~" + calcState.perDay.toLocaleString() + "/day)", 90, fy);
+    }
+
+    ctx.textAlign = "center";
+    ctx.fillStyle = "#6B6A60";
+    ctx.font = "20px monospace";
+    ctx.fillText("Validated with the Idea Validator", W/2, H-90);
+    ctx.fillStyle = "#29C77F";
+    ctx.font = "bold 22px monospace";
+    ctx.fillText("Idea to $10K Months", W/2, H-55);
+
+    const link = document.createElement("a");
+    link.download = "idea-validator-results.png";
+    link.href = c.toDataURL("image/png");
+    link.click();
+  }
+
+  function fireConfetti(intensity){
+    const colors = ["#0E8F5B","#29C77F","#8A6200","#111111","#1F9C63"];
+    const count = 40 + (intensity * 15);
+    for(let i=0;i<count;i++){
+      const el = document.createElement("div");
+      el.className = "confetti-piece";
+      el.style.left = (Math.random()*100) + "vw";
+      el.style.background = colors[Math.floor(Math.random()*colors.length)];
+      const w = 6 + Math.random()*6;
+      const h = 6 + Math.random()*10;
+      el.style.width = w + "px";
+      el.style.height = h + "px";
+      el.style.animationDuration = (2.2 + Math.random()*1.6) + "s";
+      el.style.animationDelay = (Math.random()*0.4) + "s";
+      document.body.appendChild(el);
+      setTimeout(()=>{ el.remove(); }, 4200);
+    }
+  }
+
+  renderStep(false);
+</script>
+</body>
+</html>
