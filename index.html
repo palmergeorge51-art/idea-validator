@@ -389,6 +389,71 @@
   .filter-text{ font-size:13.5px; color:var(--ink-soft); font-weight:600; line-height:1.5; padding-left:38px; }
 
   .insight-block{ margin-top:26px; padding-top:22px; border-top:1px dashed var(--dash); }
+
+  .step-callout{
+    background:var(--chip-bg);
+    border:1.5px solid var(--green-text);
+    border-radius:8px;
+    padding:14px 16px;
+    margin-bottom:18px;
+    font-weight:700;
+    color:var(--ink);
+    font-size:13.5px;
+    line-height:1.5;
+  }
+  .step-callout b{ color:var(--green-text); }
+
+  .step-group{ margin-bottom:18px; }
+  .step-group-title{
+    font-family:'IBM Plex Mono',monospace;
+    font-size:11px;
+    letter-spacing:1px;
+    font-weight:700;
+    color:var(--ink);
+    margin-bottom:8px;
+    display:flex;
+    align-items:center;
+    gap:8px;
+  }
+  .step-group-title .tag{
+    font-size:9.5px;
+    padding:3px 8px;
+    border-radius:10px;
+    font-weight:700;
+    letter-spacing:0.5px;
+  }
+  .step-group-title .tag.mid{ background:var(--badge-mid-bg); color:var(--amber); }
+  .step-group-title .tag.fail{ background:var(--badge-fail-bg); color:var(--red); }
+
+  .step-list{ margin:0; padding-left:0; list-style:none; }
+  .step-list li{
+    position:relative;
+    padding-left:22px;
+    margin-bottom:8px;
+    font-size:13.5px;
+    font-weight:600;
+    color:var(--ink);
+    line-height:1.5;
+  }
+  .step-list li::before{
+    content:"→";
+    position:absolute;
+    left:0;
+    color:var(--green-text);
+    font-weight:700;
+  }
+
+  .step-ready{
+    background:var(--chip-bg);
+    border:1.5px solid var(--green-text);
+    border-radius:8px;
+    padding:18px 16px;
+    text-align:center;
+    font-weight:700;
+    color:var(--ink);
+    font-size:14px;
+    line-height:1.55;
+  }
   .insight-eyebrow{
     font-family:'IBM Plex Mono',monospace;
     font-size:10.5px;
@@ -915,6 +980,8 @@
       ${filterRow("f3", v3, pct3, titles, copy)}
       ${filterRow("f4", v4, pct4, titles, copy)}
 
+      ${nextStepsHTML()}
+
       <div class="insight-block">
         <div class="insight-eyebrow">INCOME GOAL CALCULATOR</div>
         <div class="insight-title">How many clicks would it actually take?</div>
@@ -985,6 +1052,66 @@
         <div class="filter-bar"><div class="filter-bar-fill ${v}" data-pct="${pct}"></div></div>
         <div class="filter-text">${copy[key][v]}</div>
       </div>`;
+    }
+
+    function nextStepsHTML(){
+      const nextStepsCopy = {
+        f1: [
+          "Post a one-line validation pitch in 2 relevant online communities this week and count the replies.",
+          "Search for your closest competitor and read what their reviews actually praise or complain about."
+        ],
+        f2: [
+          "Block 2 hours this week to test-build the hardest 20% of this idea first. That's usually where people get stuck later.",
+          "List the 1 to 2 skills you're missing and find one free tutorial to close the gap."
+        ],
+        f3: [
+          "Name the exact 3 communities or platforms where your buyers already hang out, not just social media.",
+          "Set a hard 7-day build deadline and cut anything that isn't essential to the core outcome."
+        ],
+        f4: [
+          "Message 3 people who match your target buyer this week and ask them directly about the problem, before building anything else.",
+          "If you're not excited about this niche, consider whether a nearby angle would excite you more. Swapping now is cheaper than swapping in month 3."
+        ]
+      };
+
+      const filterResults = [
+        { key:"f1", v:v1, pct:pct1 },
+        { key:"f2", v:v2, pct:pct2 },
+        { key:"f3", v:v3, pct:pct3 },
+        { key:"f4", v:v4, pct:pct4 }
+      ];
+      const weak = filterResults.filter(f => f.v !== "pass").sort((a,b) => a.pct - b.pct);
+
+      if(weak.length === 0){
+        return `
+          <div class="insight-block">
+            <div class="insight-eyebrow">YOUR NEXT STEPS</div>
+            <div class="insight-title">You're clear to build</div>
+            <div class="step-ready">All 4 filters passed. Stop validating and start building: price it, get a first version live, and put it in front of the people you already identified.</div>
+          </div>
+        `;
+      }
+
+      const startTitle = titles[weak[0].key];
+      const groups = weak.map(f => {
+        const tagLabel = f.v === "fail" ? "FIX FIRST" : "NEEDS WORK";
+        const bullets = nextStepsCopy[f.key].map(b => `<li>${escapeHtml(b)}</li>`).join("");
+        return `
+          <div class="step-group">
+            <div class="step-group-title">${titles[f.key]} <span class="tag ${f.v}">${tagLabel}</span></div>
+            <ul class="step-list">${bullets}</ul>
+          </div>
+        `;
+      }).join("");
+
+      return `
+        <div class="insight-block">
+          <div class="insight-eyebrow">YOUR NEXT STEPS</div>
+          <div class="insight-title">Start with ${escapeHtml(startTitle)}</div>
+          <div class="step-callout">👉 <b>${escapeHtml(startTitle)}</b> is your biggest gap right now. Close that before spending more time anywhere else.</div>
+          ${groups}
+        </div>
+      `;
     }
   }
 
