@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Idea Validator: Will Your Idea Actually Sell?</title>
+<title>Idea Validator: Will My Idea Actually Sell?</title>
 <style>
   @import url('https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,600;9..144,700&family=IBM+Plex+Mono:wght@400;500;600&display=swap');
 
@@ -643,7 +643,7 @@
 <div class="wrap">
 
   <p class="eyebrow">THE 3 FILTER DECISION FRAMEWORK</p>
-  <h1>Will Your Idea Actually Sell?</h1>
+  <h1>Will My Idea Actually Sell?</h1>
   <p class="sub">Answer a few quick questions and watch your idea get scored live, before you spend a weekend building something nobody wants.</p>
 
   <div class="signals" id="signals"></div>
@@ -736,6 +736,7 @@
   let current = 0;
   let answers = new Array(steps.length).fill(null);
   let ideaName = "";
+  let firstName = "";
   let calcState = null;
 
   const card = document.getElementById("quizCard");
@@ -808,6 +809,34 @@
     </div></div>`;
 
     return html;
+  }
+
+  function renderNameCapture(){
+    progressEl.innerHTML = "";
+    signalsEl.innerHTML = "";
+    card.innerHTML = `
+      <div class="step-inner">
+        <div class="q-label">WELCOME</div>
+        <div class="q-text">What's your first name?</div>
+        <input type="text" id="nameInput" placeholder="e.g. John" oninput="onNameInput(this.value)" autocomplete="off">
+        <div class="nav" style="justify-content:flex-end;">
+          <button class="btn btn-primary" id="nameNextBtn" onclick="startQuiz()" disabled>Let's Go →</button>
+        </div>
+      </div>
+    `;
+    const inp = document.getElementById("nameInput");
+    if(inp) inp.focus();
+  }
+
+  function onNameInput(val){
+    firstName = val;
+    const btn = document.getElementById("nameNextBtn");
+    if(btn) btn.disabled = firstName.trim().length === 0;
+  }
+
+  function startQuiz(){
+    if(firstName.trim().length === 0) return;
+    renderStep(false);
   }
 
   function renderStep(animate){
@@ -885,7 +914,7 @@
     card.innerHTML = `
       <div class="analyzing">
         <div class="spinner"></div>
-        <div class="a-text">Scoring against the framework<span>.</span><span>.</span><span>.</span></div>
+        <div class="a-text">${escapeHtml(firstName.trim() || "Hey")}, scoring against the framework<span>.</span><span>.</span><span>.</span></div>
         <div class="a-log" id="aLog"></div>
       </div>
     `;
@@ -965,14 +994,16 @@
     else headline = "Not there yet, but that's useful to know now, not in 3 weeks.";
 
     const displayName = ideaName.trim().length ? ideaName.trim() : "Your idea";
+    const displayFirstName = firstName.trim().length ? firstName.trim() : "there";
 
-    lastResultData = { displayName, passCount, headline, verdicts };
+    lastResultData = { displayName, displayFirstName, passCount, headline, verdicts };
 
     card.innerHTML = `
       <div class="verdict">
+        <div class="q-label" style="text-align:center;">NICE WORK, ${escapeHtml(displayFirstName.toUpperCase())}</div>
         <div class="score" id="scoreCounter">0/4</div>
         <div class="score-label">FILTERS PASSED</div>
-        <div class="headline"><span class="idea-name">${escapeHtml(displayName)}</span><br>${headline}</div>
+        <div class="headline"><span class="idea-name">${escapeHtml(displayName)}</span><br>${escapeHtml(displayFirstName)}, ${headline.charAt(0).toLowerCase() + headline.slice(1)}</div>
       </div>
 
       ${filterRow("f1", v1, pct1, titles, copy)}
@@ -1013,7 +1044,7 @@
       <div class="upsell">
         <div class="up-eyebrow">THE NEXT STEP</div>
         <h3>Now build it, price it, and get it in front of buyers.</h3>
-        <p>Idea to $10K Months gives you the exact system for everything the Validator doesn't: building fast, pricing right, and finding your first 100 buyers with zero audience. The same process that's helping people build a $10k+/month digital product business.</p>
+        <p>Idea to $10K Months gives you the exact system for everything the Validator doesn't: building fast, pricing right, and finding your first buyers with zero audience. The same process behind the $10,160 case study.</p>
         <div class="price-row"><span class="old">$108</span><span class="new">$27 today</span></div>
         <a class="cta" href="${BUNDLE_LINK}" target="_blank" rel="noopener">Get the Full System for $27</a>
       </div>
@@ -1087,7 +1118,7 @@
           <div class="insight-block">
             <div class="insight-eyebrow">YOUR NEXT STEPS</div>
             <div class="insight-title">You're clear to build</div>
-            <div class="step-ready">All 4 filters passed. Stop validating and start building: price it, get a first version live, and put it in front of the people you already identified.</div>
+            <div class="step-ready">All 4 filters passed. Stop validating and start building: price it, launch a first version, and put it in front of the people you've already identified.</div>
           </div>
         `;
       }
@@ -1108,7 +1139,7 @@
         <div class="insight-block">
           <div class="insight-eyebrow">YOUR NEXT STEPS</div>
           <div class="insight-title">Start with ${escapeHtml(startTitle)}</div>
-          <div class="step-callout">👉 <b>${escapeHtml(startTitle)}</b> is your biggest gap right now. Close that before spending more time anywhere else.</div>
+          <div class="step-callout">👉 <b>${escapeHtml(startTitle)}</b> is your biggest gap right now. Close that before spending any more time elsewhere.</div>
           ${groups}
         </div>
       `;
@@ -1183,9 +1214,13 @@
     ctx.textAlign = "center";
     ctx.fillText("IDEA VALIDATOR REPORT", W/2, 110);
 
+    ctx.fillStyle = "#D9D7CC";
+    ctx.font = "bold 24px monospace";
+    ctx.fillText((lastResultData.displayFirstName || "").toUpperCase() + "'S RESULTS", W/2, 148);
+
     ctx.fillStyle = "#F3F1E7";
     ctx.font = "bold 48px Georgia, serif";
-    let y = 200;
+    let y = 210;
     y = wrapText(ctx, '"' + lastResultData.displayName + '"', W/2, y, W-160, 56);
 
     ctx.fillStyle = "#29C77F";
@@ -1266,7 +1301,7 @@
     }
   }
 
-  renderStep(false);
+  renderNameCapture();
 </script>
 </body>
 </html>
