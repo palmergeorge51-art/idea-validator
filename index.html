@@ -557,55 +557,6 @@
   .download-card-btn:hover{ background:var(--chip-bg); }
   .download-card-btn:active{ transform:scale(0.98); }
 
-  .upsell{
-    margin-top:22px;
-    background:var(--chip-bg);
-    border:1.5px solid var(--green-text);
-    border-radius:10px;
-    padding:26px 24px;
-    text-align:center;
-    opacity:0;
-    animation:fadeUp .5s ease .3s forwards;
-  }
-  @keyframes fadeUp{
-    from{ opacity:0; transform:translateY(10px); }
-    to{ opacity:1; transform:translateY(0); }
-  }
-  .upsell .up-eyebrow{
-    font-family:'IBM Plex Mono',monospace;
-    font-size:10.5px;
-    letter-spacing:2px;
-    color:var(--green-text);
-    font-weight:700;
-    margin-bottom:10px;
-  }
-  .upsell h3{
-    font-family:'Fraunces',Georgia,serif;
-    font-size:20px;
-    margin:0 0 10px;
-    line-height:1.3;
-    color:var(--ink);
-  }
-  .upsell p{ font-size:13.5px; color:var(--ink); font-weight:600; line-height:1.55; margin:0 0 18px; }
-  .upsell .price-row{ font-family:'IBM Plex Mono',monospace; font-size:13px; color:var(--ink-soft); font-weight:700; margin-bottom:16px; }
-  .upsell .price-row .old{ text-decoration:line-through; opacity:0.7; margin-right:6px; }
-  .upsell .price-row .new{ color:var(--green-text); font-weight:700; font-size:16px; }
-  .cta{
-    display:block;
-    text-decoration:none;
-    background:var(--green);
-    color:var(--btn-ink);
-    font-family:'IBM Plex Mono',monospace;
-    font-weight:700;
-    font-size:14px;
-    letter-spacing:0.5px;
-    padding:16px 20px;
-    border-radius:6px;
-    transition:opacity .15s ease, transform .1s ease;
-  }
-  .cta:hover{ opacity:0.9; }
-  .cta:active{ transform:scale(0.98); }
-
   .restart{ text-align:center; margin-top:18px; }
   .restart a{
     color:var(--ink-soft);
@@ -742,7 +693,6 @@
   const card = document.getElementById("quizCard");
   const progressEl = document.getElementById("progress");
   const signalsEl = document.getElementById("signals");
-  const BUNDLE_LINK = "https://gorj.lemonsqueezy.com/checkout/buy/9018d0cb-27e6-4190-804f-6eaf6684bf0d?logo=0";
 
   function verdictClass(pts, max){
     if(pts === max) return "pass";
@@ -1040,14 +990,6 @@
       </div>
 
       <button class="download-card-btn" onclick="downloadResultsCard()">⬇ Download My Results Card</button>
-
-      <div class="upsell">
-        <div class="up-eyebrow">THE NEXT STEP</div>
-        <h3>Now build it, price it, and get it in front of buyers.</h3>
-        <p>Idea to $10K Months gives you the exact system for everything the Validator doesn't: building fast, pricing right, and finding your first buyers with zero audience. The same process behind the $10,160 case study.</p>
-        <div class="price-row"><span class="old">$108</span><span class="new">$27 today</span></div>
-        <a class="cta" href="${BUNDLE_LINK}" target="_blank" rel="noopener">Get the Full System for $27</a>
-      </div>
     `;
 
     let n = 0;
